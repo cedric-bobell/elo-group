@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ inventaire.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Inventaire {{ inventaire.numero }}</h1>
+        <div class="subtitle">Dépôt {{ inventaire.depot.nom }} &middot; {{ inventaire.date_inventaire|date:"d/m/Y" }}</div>
+    </div>
+    <a href="{% url 'inventaire-liste' %}" class="btn-secondary">Retour aux inventaires</a>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+{% if inventaire.statut == "valide" %}
+<div class="alert-box alert-success">Inventaire validé avec succès ✅</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Informations de l'inventaire</h2>
+        <span class="badge badge-{% if inventaire.statut == 'valide' %}normal{% elif inventaire.statut == 'termine' %}faible{% else %}surstock{% endif %}">{{ inventaire.get_statut_display }}</span>
+    </div>
+    <div class="stat-line"><span class="label">Numéro</span><span class="value">{{ inventaire.numero }}</span></div>
+    <div class="stat-line"><span class="label">Date de l'inventaire</span><span class="value">{{ inventaire.date_inventaire|date:"d/m/Y" }}</span></div>
+    <div class="stat-line"><span class="label">Dépôt concerné</span><span class="value">{{ inventaire.depot.nom }}</span></div>
+    <div class="stat-line"><span class="label">Réalisé par</span><span class="value">{{ inventaire.realise_par.get_full_name|default:inventaire.realise_par.username|default:"—" }}</span></div>
+</div>
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>{% if inventaire.statut == "valide" %}Détail des articles{% else %}Comptage physique{% endif %}</h2>
+    </div>
+    {% if inventaire.statut == "valide" %}
+    <table>
+        <thead><tr><th>Nom de l'article</th><th>Quantité théorique</th><th>Quantité physique</th><th>Écart</th></tr></thead>
+        <tbody>
+        {% for ligne in inventaire.lignes.all %}
+        <tr>
+            <td>{{ ligne.article.designation }}</td>
+            <td>{{ ligne.quantite_theorique }}</td>
+            <td>{{ ligne.quantite_physique }}</td>
+            <td>{% if ligne.ecart > 0 %}+{{ ligne.ecart }}{% else %}{{ ligne.ecart }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <table class="formset-table">
+            <thead><tr><th>Article</th><th>Quantité théorique</th><th>Quantité physique constatée</th></tr></thead>
+            <tbody>
+            {% for lform in formset %}
+            <tr>
+                {{ lform.id }}
+                <td>{{ lform.instance.article.designation }}</td>
+                <td>{{ lform.instance.quantite_theorique }}</td>
+                <td>{{ lform.quantite_physique }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div class="form-actions">
+            <button type="submit" name="enregistrer" value="1" class="btn-secondary"><i class='bx bx-save'></i> Enregistrer les quantités</button>
+            <button type="submit" name="valider" value="1" class="btn-primary"><i class='bx bx-check-double'></i> Valider et ajuster le stock</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

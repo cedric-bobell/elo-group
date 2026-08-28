@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Livraisons - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Bons de livraison</h1><div class="subtitle">{{ livraisons|length }} livraison(s)</div></div>
+    <a href="{% url 'livraisons-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau bon de livraison</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    {% if livraisons %}
+    <table>
+        <tr><th>Numéro</th><th>Client</th><th>Chantier</th><th>Dépôt</th><th>Date</th><th>Statut</th></tr>
+        {% for l in livraisons %}
+        <tr>
+            <td><a class="row-link" href="{% url 'livraisons-detail' l.pk %}"><strong>{{ l.numero }}</strong></a></td>
+            <td>{{ l.client.nom|default:"&mdash;" }}</td>
+            <td>{{ l.chantier.nom|default:"&mdash;" }}</td>
+            <td>{{ l.depot.nom }}</td>
+            <td>{{ l.date_livraison|date:"d/m/Y" }}</td>
+            <td><span class="badge badge-{% if l.statut == 'livree' %}normal{% elif l.statut == 'annulee' %}critique{% else %}faible{% endif %}">{{ l.get_statut_display }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-package'></i> Aucun bon de livraison enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

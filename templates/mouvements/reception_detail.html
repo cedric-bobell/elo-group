@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ reception.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Bon de réception {{ reception.numero }}</h1>
+        <div class="subtitle">{{ reception.fournisseur.nom }} &middot; Dépôt {{ reception.depot.nom }} &middot; {{ reception.date_reception|date:"d/m/Y" }}</div>
+    </div>
+    <a href="{% url 'receptions-liste' %}" class="btn-secondary">Retour à la liste</a>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Lignes reçues</h2>
+        <span class="badge badge-{% if reception.statut == 'validee' %}normal{% elif reception.statut == 'litige' %}critique{% else %}faible{% endif %}">{{ reception.get_statut_display }}</span>
+    </div>
+    <table>
+        <tr><th>Article</th><th>Qté commandée</th><th>Qté reçue</th><th>Conforme</th><th>Observation</th></tr>
+        {% for l in reception.lignes.all %}
+        <tr>
+            <td>{{ l.article.designation }}</td>
+            <td>{{ l.quantite_commandee }}</td>
+            <td>{{ l.quantite_recue }}</td>
+            <td>{% if l.conforme %}Oui{% else %}Non{% endif %}</td>
+            <td>{{ l.observation|default:"&mdash;" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% if reception.statut != "validee" %}
+<div class="card">
+    <h2>Valider la réception</h2>
+    <p style="font-size:13.5px; color:var(--text-muted);">
+        La validation crée une <strong>entrée de stock</strong> pour chaque ligne dans le dépôt {{ reception.depot.nom }},
+        et enregistre le mouvement dans la traçabilité.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="valider" value="1" class="btn-primary"><i class='bx bx-check-double'></i> Valider et mettre à jour le stock</button>
+    </form>
+</div>
+{% else %}
+<div class="alert-box alert-success">Cette réception a été validée : le stock a été mis à jour.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ article.designation }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ article.designation }}</h1>
+        <div class="subtitle">Référence {{ article.reference }} &middot; {{ article.categorie.nom|default:"Sans catégorie" }}</div>
+    </div>
+    <div class="form-actions" style="margin:0;">
+        <a href="{% url 'articles-stock-initial' article.pk %}" class="btn-primary"><i class='bx bx-plus-circle'></i> Déclarer un stock</a>
+        <a href="{% url 'articles-modifier' article.pk %}" class="btn-secondary"><i class='bx bx-edit'></i> Modifier</a>
+        <a href="{% url 'articles-supprimer' article.pk %}" class="btn-danger"><i class='bx bx-trash'></i> Supprimer</a>
+        <a href="{% url 'articles-liste' %}" class="btn-secondary">Retour à la liste</a>
+    </div>
+</div>
+
+<div class="grid-2" style="display:grid; grid-template-columns: 1fr 1.6fr; gap:20px; align-items:start;">
+    <div class="card">
+        {% if article.photo %}
+        <img src="{{ article.photo.url }}" alt="{{ article.designation }}" style="width:100%; border-radius:8px; margin-bottom:14px;">
+        {% else %}
+        <div class="empty-state-block" style="padding:30px;"><i class='bx bxs-image'></i> Aucune photo</div>
+        {% endif %}
+        <div class="stat-line"><span class="label">Unité de mesure</span><span class="value">{{ article.get_unite_mesure_display }}</span></div>
+        <div class="stat-line"><span class="label">Prix d'achat</span><span class="value">{{ article.prix_achat }} FCFA</span></div>
+        <div class="stat-line"><span class="label">Prix de vente</span><span class="value">{{ article.prix_vente }} FCFA</span></div>
+        <div class="stat-line"><span class="label">Seuil minimum</span><span class="value">{{ article.seuil_min }}</span></div>
+        <div class="stat-line"><span class="label">Seuil maximum</span><span class="value">{{ article.seuil_max|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Fournisseur principal</span><span class="value">{{ article.fournisseur_principal.nom|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Statut</span><span class="value">{% if article.actif %}Actif{% else %}Inactif{% endif %}</span></div>
+    </div>
+
+    <div>
+        <div class="card">
+            <h2>Description</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">{{ article.description|default:"Aucune description renseignée."|linebreaks }}</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header-row">
+                <h2>Stock par dépôt</h2>
+                <span class="tag">Total : {{ article.quantite_totale }} {{ article.get_unite_mesure_display }}</span>
+            </div>
+            {% if stocks %}
+            <table>
+                <tr><th>Dépôt</th><th>Quantité</th><th>Niveau</th><th>Dernière MAJ</th></tr>
+                {% for s in stocks %}
+                <tr>
+                    <td>{{ s.depot.nom }}</td>
+                    <td>{{ s.quantite }}</td>
+                    <td><span class="badge badge-{{ s.niveau }}">{{ s.niveau }}</span></td>
+                    <td>{{ s.date_maj|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p class="empty-state">Aucun stock enregistré pour cet article dans aucun dépôt.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

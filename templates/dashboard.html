@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord - Elo-Group{% endblock %}
+
+{% block extra_head %}
+<style>
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .kpi-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        box-shadow: 0 1px 2px rgba(16,24,40,0.04);
+    }
+    .kpi-card .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-card .kpi-icon {
+        width: 34px; height: 34px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; color: #fff;
+    }
+    .kpi-card .kpi-value { font-size: 26px; font-weight: 700; margin-top: 10px; color: var(--text); }
+    .kpi-card .kpi-label { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .kpi-icon.blue { background: #2f6fed; }
+    .kpi-icon.green { background: #2fa86a; }
+    .kpi-icon.orange { background: #f0ad4e; }
+    .kpi-icon.red { background: #d9534f; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+
+    .card-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-header-row h2 { margin: 0; }
+    .card-header-row .tag { font-size: 11.5px; color: var(--text-muted); background: var(--bg); padding: 3px 10px; border-radius: 12px; }
+
+    .stat-line { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .stat-line:last-child { border-bottom: none; }
+    .stat-line .label { color: var(--text-muted); }
+    .stat-line .value { font-weight: 700; color: var(--text); }
+
+    /* Donut de répartition des niveaux de stock */
+    .donut-wrap { display: flex; align-items: center; gap: 20px; }
+    .donut {
+        width: 120px; height: 120px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .donut-center { width: 78px; height: 78px; border-radius: 50%; background: #fff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .donut-center .n { font-size: 20px; font-weight: 700; color: var(--text); }
+    .donut-center .t { font-size: 10px; color: var(--text-muted); }
+    .donut-legend { font-size: 12.5px; }
+    .donut-legend div { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .donut-legend .dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .empty-state { color: var(--text-muted); font-size: 13.5px; padding: 6px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== KPIs principaux ===== -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <div class="kpi-icon blue"><i class='bx bxs-package'></i></div>
+        </div>
+        <div class="kpi-value">{{ nb_articles }}</div>
+        <div class="kpi-label">Matériels actifs</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <div class="kpi-icon green"><i class='bx bx-cube'></i></div>
+        </div>
+        <div class="kpi-value">{{ quantite_totale }}</div>
+        <div class="kpi-label">Quantité totale en stock</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <div class="kpi-icon orange"><i class='bx bx-error'></i></div>
+        </div>
+        <div class="kpi-value">{{ nb_alertes }}</div>
+        <div class="kpi-label">Alertes de niveau de stock</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <div class="kpi-icon red"><i class='bx bx-hard-hat'></i></div>
+        </div>
+        <div class="kpi-value">{{ nb_chantiers_actifs }}</div>
+        <div class="kpi-label">Chantiers en cours</div>
+    </div>
+</div>
+
+<!-- ===== Pilotage des stocks + Achats ===== -->
+<div class="grid-2">
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2>Pilotage des stocks &mdash; Alertes de niveau</h2>
+            <span class="tag">{{ alertes|length }} article(s)</span>
+        </div>
+        {% if alertes %}
+        <table>
+            <tr><th>Matériel</th><th>Dépôt</th><th>Quantité</th><th>Niveau</th></tr>
+            {% for s in alertes %}
+            <tr>
+                <td>{{ s.article.designation }}</td>
+                <td>{{ s.depot.nom }}</td>
+                <td>{{ s.quantite }} {{ s.article.get_unite_mesure_display }}</td>
+                <td><span class="badge badge-{{ s.niveau }}">{{ s.niveau }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">Aucune alerte : tous les stocks sont à un niveau correct.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Répartition des niveaux de stock</h2>
+        <div class="donut-wrap">
+            <div class="donut" style="background: conic-gradient(
+                #d9534f 0deg {{ deg_alertes }}deg,
+                #2fa86a {{ deg_alertes }}deg calc({{ deg_alertes }}deg + {{ deg_normal }}deg),
+                #4aa3df calc({{ deg_alertes }}deg + {{ deg_normal }}deg) 360deg
+            );">
+                <div class="donut-center">
+                    <div class="n">{{ nb_articles }}</div>
+                    <div class="t">matériels</div>
+                </div>
+            </div>
+            <div class="donut-legend">
+                <div><span class="dot" style="background:#d9534f;"></span> Critique / faible &mdash; {{ nb_alertes }}</div>
+                <div><span class="dot" style="background:#2fa86a;"></span> Normal &mdash; {{ nb_stocks_normaux }}</div>
+                <div><span class="dot" style="background:#4aa3df;"></span> Surstock &mdash; {{ nb_stocks_surstock }}</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== Achats / Fournisseurs / Facturation / Retours ===== -->
+<div class="grid-3">
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2>Achats en cours</h2>
+            <span class="tag">{{ nb_commandes_en_cours }} commande(s)</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Montant engagé (HT)</span>
+            <span class="value">{{ montant_commandes_en_cours }} FCFA</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Fournisseurs actifs</span>
+            <span class="value">{{ nb_fournisseurs }}</span>
+        </div>
+        {% if dernieres_commandes %}
+            {% for c in dernieres_commandes %}
+            <div class="stat-line">
+                <span class="label">{{ c.numero }} &mdash; {{ c.fournisseur.nom }}</span>
+                <span class="value">{{ c.get_statut_display }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+        <p class="empty-state">Aucune commande en cours.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2>Facturation</h2>
+            <span class="tag">{{ nb_factures_impayees }} impayée(s)</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Montant impayé (TTC)</span>
+            <span class="value">{{ montant_factures_impayees }} FCFA</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Factures payées</span>
+            <span class="value">{{ nb_factures_payees }}</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Clients actifs</span>
+            <span class="value">{{ nb_clients }}</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2>Retours &amp; Inventaire</h2>
+        </div>
+        <div class="stat-line">
+            <span class="label">Retours en attente</span>
+            <span class="value">{{ nb_retours_en_attente }}</span>
+        </div>
+        <div class="stat-line">
+            <span class="label">Inventaires en cours</span>
+            <span class="value">{{ nb_inventaires_en_cours }}</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== Traçabilité ===== -->
+<div class="card">
+    <div class="card-header-row">
+        <h2>Traçabilité &mdash; Derniers mouvements</h2>
+        <span class="tag">8 plus récents</span>
+    </div>
+    {% if derniers_mouvements %}
+    <table>
+        <tr><th>Date</th><th>Type</th><th>Matériel</th><th>Dépôt</th><th>Quantité</th><th>Réf.</th></tr>
+        {% for m in derniers_mouvements %}
+        <tr>
+            <td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
+            <td><span class="badge badge-{{ m.type_mouvement }}">{{ m.get_type_mouvement_display }}</span></td>
+            <td>{{ m.article.designation }}</td>
+            <td>{{ m.depot.nom }}</td>
+            <td>{{ m.quantite }}</td>
+            <td>{{ m.reference_document }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">Aucun mouvement enregistré pour le moment.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Retours - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Retours</h1><div class="subtitle">{{ retours|length }} retour(s)</div></div>
+    <a href="{% url 'retours-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau retour</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <form method="get" class="filters-bar">
+        <select name="statut">
+            <option value="">Tous statuts</option>
+            <option value="en_attente" {% if request.GET.statut == "en_attente" %}selected{% endif %}>En attente</option>
+            <option value="valide" {% if request.GET.statut == "valide" %}selected{% endif %}>Validé</option>
+            <option value="refuse" {% if request.GET.statut == "refuse" %}selected{% endif %}>Refusé</option>
+        </select>
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+    {% if retours %}
+    <table>
+        <tr><th>Numéro</th><th>Type</th><th>Article</th><th>Dépôt</th><th>Quantité</th><th>Date</th><th>Statut</th></tr>
+        {% for r in retours %}
+        <tr>
+            <td><a class="row-link" href="{% url 'retours-detail' r.pk %}"><strong>{{ r.numero }}</strong></a></td>
+            <td>{{ r.get_type_retour_display }}</td>
+            <td>{{ r.article.designation }}</td>
+            <td>{{ r.depot.nom }}</td>
+            <td>{{ r.quantite }}</td>
+            <td>{{ r.date_retour|date:"d/m/Y" }}</td>
+            <td><span class="badge badge-{% if r.statut == 'valide' %}normal{% elif r.statut == 'refuse' %}critique{% else %}faible{% endif %}">{{ r.get_statut_display }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-undo'></i> Aucun retour enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

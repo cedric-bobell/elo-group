@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>{{ page_title }}</h1><div class="subtitle">Sortie de stock &mdash; génère un mouvement une fois validé</div></div>
+</div>
+
+<div class="card" style="max-width: 720px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert-box alert-error">{{ form.non_field_errors }}</div>{% endif %}
+        {{ form.as_p }}
+
+        <h2 style="margin-top:20px;">Lignes à livrer</h2>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert-box alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+        <table class="formset-table">
+            <tr><th>Article</th><th>Quantité</th></tr>
+            {% for lform in formset %}
+            <tr>
+                {{ lform.id }}
+                <td>{{ lform.article }}{{ lform.article.errors }}</td>
+                <td>{{ lform.quantite }}{{ lform.quantite.errors }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class='bx bx-check'></i> Enregistrer le bon de livraison</button>
+            <a href="{% url 'livraisons-liste' %}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

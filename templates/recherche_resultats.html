@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Recherche - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Résultats pour &laquo;&nbsp;{{ q }}&nbsp;&raquo;</h1>
+        <div class="subtitle">{{ articles|length }} article(s) &middot; {{ fournisseurs|length }} fournisseur(s) &middot; {{ clients|length }} client(s)</div>
+    </div>
+</div>
+
+{% if not q %}
+<div class="card">
+    <div class="empty-state-block"><i class='bx bx-search'></i> Saisissez un terme dans la barre de recherche en haut de page.</div>
+</div>
+{% else %}
+
+<div class="card">
+    <h2>Matériels</h2>
+    {% if articles %}
+    <table>
+        <tr><th>Référence</th><th>Désignation</th><th>Qté en stock</th><th>Niveau</th></tr>
+        {% for a in articles %}
+        <tr>
+            <td><a class="row-link" href="{% url 'articles-detail' a.pk %}"><strong>{{ a.reference }}</strong></a></td>
+            <td><a class="row-link" href="{% url 'articles-detail' a.pk %}">{{ a.designation }}</a></td>
+            <td>{{ a.quantite_totale }}</td>
+            <td><span class="badge badge-{{ a.niveau_global }}">{{ a.niveau_global }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">Aucun article trouvé.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Fournisseurs</h2>
+    {% if fournisseurs %}
+    <table>
+        <tr><th>Nom</th><th>Téléphone</th><th>Ville</th><th></th></tr>
+        {% for f in fournisseurs %}
+        <tr>
+            <td><strong>{{ f.nom }}</strong></td>
+            <td>{{ f.telephone|default:"&mdash;" }}</td>
+            <td>{{ f.ville|default:"&mdash;" }}</td>
+            <td><a href="{% url 'fournisseurs-modifier' f.pk %}" class="btn-secondary btn-sm"><i class='bx bx-edit'></i></a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">Aucun fournisseur trouvé.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Clients</h2>
+    {% if clients %}
+    <table>
+        <tr><th>Nom</th><th>Type</th><th>Téléphone</th><th></th></tr>
+        {% for c in clients %}
+        <tr>
+            <td><strong>{{ c.nom }}</strong></td>
+            <td>{{ c.get_type_client_display }}</td>
+            <td>{{ c.telephone|default:"&mdash;" }}</td>
+            <td><a href="{% url 'clients-modifier' c.pk %}" class="btn-secondary btn-sm"><i class='bx bx-edit'></i></a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">Aucun client trouvé.</p>
+    {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

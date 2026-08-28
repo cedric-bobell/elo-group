@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Déclarer un stock - {{ article.designation }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Déclarer un stock</h1>
+        <div class="subtitle">{{ article.designation }} &middot; Référence {{ article.reference }}</div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert-box alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {{ form.depot.errors }}
+        {{ form.depot.label_tag }}
+        {{ form.depot }}
+        {{ form.quantite.errors }}
+        {{ form.quantite.label_tag }}
+        {{ form.quantite }}
+        {{ form.commentaire.errors }}
+        {{ form.commentaire.label_tag }}
+        {{ form.commentaire }}
+        <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class='bx bx-check'></i> Valider le stock</button>
+            <a href="{% url 'articles-detail' article.pk %}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

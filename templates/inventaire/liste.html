@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Inventaire - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Inventaire</h1><div class="subtitle">{{ inventaires|length }} inventaire(s)</div></div>
+    <a href="{% url 'inventaire-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Démarrer un inventaire</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    {% if inventaires %}
+    <table>
+        <tr><th>Numéro</th><th>Dépôt</th><th>Date</th><th>Réalisé par</th><th>Statut</th></tr>
+        {% for inv in inventaires %}
+        <tr>
+            <td><a class="row-link" href="{% url 'inventaire-detail' inv.pk %}"><strong>{{ inv.numero }}</strong></a></td>
+            <td>{{ inv.depot.nom }}</td>
+            <td>{{ inv.date_inventaire|date:"d/m/Y" }}</td>
+            <td>{{ inv.realise_par.first_name|default:inv.realise_par.username|default:"&mdash;" }}</td>
+            <td><span class="badge badge-{% if inv.statut == 'valide' %}normal{% elif inv.statut == 'termine' %}faible{% else %}surstock{% endif %}">{{ inv.get_statut_display }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-clipboard'></i> Aucun inventaire réalisé.</div>
+    {% endif %}
+</div>
+{% endblock %}

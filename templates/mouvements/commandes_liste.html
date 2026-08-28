@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Achats - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Achats &mdash; Bons de commande</h1><div class="subtitle">{{ commandes|length }} commande(s)</div></div>
+    <a href="{% url 'commandes-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau bon de commande</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <form method="get" class="filters-bar">
+        <select name="statut">
+            <option value="">Tous statuts</option>
+            <option value="brouillon" {% if request.GET.statut == "brouillon" %}selected{% endif %}>Brouillon</option>
+            <option value="envoye" {% if request.GET.statut == "envoye" %}selected{% endif %}>Envoyé</option>
+            <option value="confirme" {% if request.GET.statut == "confirme" %}selected{% endif %}>Confirmé</option>
+            <option value="recu" {% if request.GET.statut == "recu" %}selected{% endif %}>Reçu</option>
+            <option value="annule" {% if request.GET.statut == "annule" %}selected{% endif %}>Annulé</option>
+        </select>
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+    {% if commandes %}
+    <table>
+        <tr><th>Numéro</th><th>Fournisseur</th><th>Chantier</th><th>Date</th><th>Total HT</th><th>Statut</th></tr>
+        {% for c in commandes %}
+        <tr>
+            <td><a class="row-link" href="{% url 'commandes-detail' c.pk %}"><strong>{{ c.numero }}</strong></a></td>
+            <td>{{ c.fournisseur.nom }}</td>
+            <td>{{ c.chantier.nom|default:"&mdash;" }}</td>
+            <td>{{ c.date_commande|date:"d/m/Y" }}</td>
+            <td>{{ c.total_ht }} FCFA</td>
+            <td><span class="badge badge-{% if c.statut == 'recu' %}normal{% elif c.statut == 'annule' %}critique{% else %}faible{% endif %}">{{ c.get_statut_display }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-cart'></i> Aucun bon de commande enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

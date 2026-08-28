@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Connexion / Inscription - Elo-Group{% endblock %}</title>
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+</head>
+<body class="auth-body">
+    <!-- Image de fond -->
+    <div class="bg-logo"></div>
+    <!-- Overlay sombre pour lisibilité -->
+    <div class="bg-overlay"></div>
+    <!-- Légende en bas -->
+    <div class="bg-caption">Elo-Group &ndash; Gestion de stock</div>
+
+    {% if messages %}
+        <div class="auth-messages">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="container {% if active == 'register' %}active{% endif %}" id="container">
+
+        <!-- FORMULAIRE DE CONNEXION -->
+        <div class="form-box login">
+            <form action="{% url 'connexion' %}" method="post" novalidate>
+                {% csrf_token %}
+                <h1>Connexion</h1>
+
+                {% if login_form.non_field_errors %}
+                    <div class="non-field-errors">{{ login_form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="input-box">
+                    {{ login_form.username }}
+                    <i class='bx bxs-user'></i>
+                    {% if login_form.username.errors %}
+                        <ul class="errorlist">{% for e in login_form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ login_form.password }}
+                    <i class='bx bxs-lock-alt'></i>
+                    {% if login_form.password.errors %}
+                        <ul class="errorlist">{% for e in login_form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <button type="submit" class="btn">Se connecter</button>
+            </form>
+        </div>
+
+        <!-- FORMULAIRE D'INSCRIPTION -->
+        <div class="form-box register">
+            <form action="{% url 'inscription' %}" method="post" novalidate>
+                {% csrf_token %}
+                <h1>Créer un compte</h1>
+
+                {% if register_form.non_field_errors %}
+                    <div class="non-field-errors">{{ register_form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="input-box">
+                    {{ register_form.username }}
+                    <i class='bx bxs-user'></i>
+                    {% if register_form.username.errors %}
+                        <ul class="errorlist">{% for e in register_form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ register_form.first_name }}
+                    <i class='bx bxs-id-card'></i>
+                    {% if register_form.first_name.errors %}
+                        <ul class="errorlist">{% for e in register_form.first_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ register_form.last_name }}
+                    <i class='bx bxs-id-card'></i>
+                    {% if register_form.last_name.errors %}
+                        <ul class="errorlist">{% for e in register_form.last_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ register_form.email }}
+                    <i class='bx bxs-envelope'></i>
+                    {% if register_form.email.errors %}
+                        <ul class="errorlist">{% for e in register_form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ register_form.password1 }}
+                    <i class='bx bxs-lock-alt'></i>
+                    {% if register_form.password1.errors %}
+                        <ul class="errorlist">{% for e in register_form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                    {% if register_form.password1.help_text %}
+                        <div class="help-text">{{ register_form.password1.help_text|safe }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="input-box">
+                    {{ register_form.password2 }}
+                    <i class='bx bxs-lock-alt'></i>
+                    {% if register_form.password2.errors %}
+                        <ul class="errorlist">{% for e in register_form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn">S'inscrire</button>
+            </form>
+        </div>
+
+        <!-- PANNEAUX DE BASCULE -->
+        <div class="toggle-box">
+            <div class="toggle-panel toggle-left">
+                <h1>Bienvenue !</h1>
+                <p>Nouveau chez Elo-Group ?<br>Créez votre compte pour accéder au suivi de stock.</p>
+                <button class="btn register-btn" type="button" id="register">S'inscrire</button>
+            </div>
+
+            <div class="toggle-panel toggle-right">
+                <h1>Déjà inscrit ?</h1>
+                <p>Connectez-vous pour retrouver<br>votre tableau de bord Elo-Group.</p>
+                <button class="btn login-btn" type="button" id="login">Se connecter</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const registerBtn = document.getElementById('register');
+        const loginBtn = document.getElementById('login');
+
+        registerBtn.addEventListener('click', () => container.classList.add('active'));
+        loginBtn.addEventListener('click', () => container.classList.remove('active'));
+    </script>
+</body>
+</html>

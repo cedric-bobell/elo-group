@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Clients - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Clients</h1><div class="subtitle">{{ clients|length }} client(s)</div></div>
+    <a href="{% url 'clients-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau client</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <form method="get" class="filters-bar">
+        <input type="text" name="q" placeholder="Rechercher un client" value="{{ request.GET.q }}">
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+    {% if clients %}
+    <table>
+        <tr><th>Nom</th><th>Type</th><th>Téléphone</th><th>Ville</th><th>Statut</th><th></th></tr>
+        {% for c in clients %}
+        <tr>
+            <td><strong>{{ c.nom }}</strong></td>
+            <td>{{ c.get_type_client_display }}</td>
+            <td>{{ c.telephone|default:"&mdash;" }}</td>
+            <td>{{ c.ville|default:"&mdash;" }}</td>
+            <td>{% if c.actif %}<span class="badge badge-normal">Actif</span>{% else %}<span class="badge badge-critique">Inactif</span>{% endif %}</td>
+            <td class="actions-cell"><a href="{% url 'clients-modifier' c.pk %}" class="btn-secondary btn-sm"><i class='bx bx-edit'></i></a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-group'></i> Aucun client enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

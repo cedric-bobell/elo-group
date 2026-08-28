@@ -1,0 +1,9 @@
+Django>=5.0,<5.1
+djangorestframework>=3.15
+Pillow>=10.0
+django-filter>=24.2
+python-decouple>=3.8
+psycopg[binary]>=3.2
+xhtml2pdf>=0.2.15
+gunicorn
+psycopg2-binary

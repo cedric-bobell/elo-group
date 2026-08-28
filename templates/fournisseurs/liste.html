@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Fournisseurs - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Fournisseurs</h1><div class="subtitle">{{ fournisseurs|length }} fournisseur(s)</div></div>
+    <a href="{% url 'fournisseurs-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau fournisseur</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <form method="get" class="filters-bar">
+        <input type="text" name="q" placeholder="Rechercher un fournisseur" value="{{ request.GET.q }}">
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+    {% if fournisseurs %}
+    <table>
+        <tr><th>Nom</th><th>Contact</th><th>Téléphone</th><th>Ville</th><th>Délai livraison</th><th>Statut</th><th></th></tr>
+        {% for f in fournisseurs %}
+        <tr>
+            <td><strong>{{ f.nom }}</strong></td>
+            <td>{{ f.contact_nom|default:"&mdash;" }}</td>
+            <td>{{ f.telephone|default:"&mdash;" }}</td>
+            <td>{{ f.ville|default:"&mdash;" }}</td>
+            <td>{{ f.delai_livraison_jours }} jour(s)</td>
+            <td>{% if f.actif %}<span class="badge badge-normal">Actif</span>{% else %}<span class="badge badge-critique">Inactif</span>{% endif %}</td>
+            <td class="actions-cell"><a href="{% url 'fournisseurs-modifier' f.pk %}" class="btn-secondary btn-sm"><i class='bx bx-edit'></i></a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bxs-truck'></i> Aucun fournisseur enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ retour.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Retour {{ retour.numero }}</h1>
+        <div class="subtitle">{{ retour.get_type_retour_display }} &middot; {{ retour.date_retour|date:"d/m/Y" }}</div>
+    </div>
+    <a href="{% url 'retours-liste' %}" class="btn-secondary">Retour à la liste</a>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Détails</h2>
+        <span class="badge badge-{% if retour.statut == 'valide' %}normal{% elif retour.statut == 'refuse' %}critique{% else %}faible{% endif %}">{{ retour.get_statut_display }}</span>
+    </div>
+    <div class="stat-line"><span class="label">Article</span><span class="value">{{ retour.article.designation }}</span></div>
+    <div class="stat-line"><span class="label">Dépôt</span><span class="value">{{ retour.depot.nom }}</span></div>
+    <div class="stat-line"><span class="label">Quantité</span><span class="value">{{ retour.quantite }}</span></div>
+    <div class="stat-line"><span class="label">Motif</span><span class="value">{{ retour.motif }}</span></div>
+    <div class="stat-line"><span class="label">Chantier lié</span><span class="value">{{ retour.chantier.nom|default:"&mdash;" }}</span></div>
+</div>
+
+{% if retour.statut == "en_attente" %}
+<div class="card">
+    <h2>Traiter ce retour</h2>
+    <p style="font-size:13.5px; color:var(--text-muted);">
+        {% if retour.type_retour == "client" %}
+        La validation réintègre {{ retour.quantite }} {{ retour.article.get_unite_mesure_display }} au stock du dépôt {{ retour.depot.nom }}.
+        {% else %}
+        La validation sort {{ retour.quantite }} {{ retour.article.get_unite_mesure_display }} du stock du dépôt {{ retour.depot.nom }} (renvoi au fournisseur).
+        {% endif %}
+    </p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" name="valider" value="1" class="btn-primary"><i class='bx bx-check-double'></i> Valider le retour</button>
+        <button type="submit" name="refuser" value="1" class="btn-danger"><i class='bx bx-x'></i> Refuser</button>
+    </form>
+</div>
+{% else %}
+<div class="alert-box {% if retour.statut == 'valide' %}alert-success{% else %}alert-error{% endif %}">
+    Ce retour a été {{ retour.get_statut_display|lower }}.
+</div>
+{% endif %}
+{% endblock %}

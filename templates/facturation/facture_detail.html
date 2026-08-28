@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ facture.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Facture {{ facture.numero }}</h1>
+        <div class="subtitle">{{ facture.client.nom }} &middot; {{ facture.date_facture|date:"d/m/Y" }}</div>
+    </div>
+    <div class="form-actions" style="margin:0;">
+        <a href="{% url 'facturation-pdf' facture.pk %}" class="btn-primary"><i class='bx bxs-file-pdf'></i> Télécharger le PDF</a>
+        <a href="{% url 'facturation-liste' %}" class="btn-secondary">Retour</a>
+    </div>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Lignes de facture</h2>
+        <span class="badge badge-{% if facture.statut == 'payee' %}normal{% elif facture.statut == 'en_retard' or facture.statut == 'annulee' %}critique{% else %}faible{% endif %}">{{ facture.get_statut_display }}</span>
+    </div>
+    <table>
+        <tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Montant</th></tr>
+        {% for l in facture.lignes.all %}
+        <tr>
+            <td>{{ l.article.designation }}</td>
+            <td>{{ l.quantite }}</td>
+            <td>{{ l.prix_unitaire }} FCFA</td>
+            <td>{{ l.montant }} FCFA</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="totals-row">
+        <div><span class="t-label">Total HT</span> <span class="t-value">{{ facture.montant_ht }} FCFA</span></div>
+        <div><span class="t-label">TVA ({{ facture.taux_tva }}%)</span> <span class="t-value">{{ facture.montant_tva }} FCFA</span></div>
+        <div><span class="t-label">Total TTC</span> <span class="t-value">{{ facture.montant_ttc }} FCFA</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Changer le statut</h2>
+    <form method="post" class="form-actions" style="margin:0; flex-wrap: wrap;">
+        {% csrf_token %}
+        <button type="submit" name="changer_statut" value="envoyee" class="btn-secondary btn-sm">Marquer envoyée</button>
+        <button type="submit" name="changer_statut" value="payee" class="btn-primary btn-sm">Marquer payée</button>
+        <button type="submit" name="changer_statut" value="en_retard" class="btn-secondary btn-sm">Marquer en retard</button>
+        <button type="submit" name="changer_statut" value="annulee" class="btn-danger btn-sm">Annuler</button>
+    </form>
+</div>
+{% endblock %}

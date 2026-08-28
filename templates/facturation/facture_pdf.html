@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #222; }
+    .header { margin-bottom: 20px; }
+    .header h1 { font-size: 20px; color: #1c3d5a; margin: 0 0 4px; }
+    .header .num { font-size: 13px; color: #555; }
+    .infos { width: 100%; margin-bottom: 20px; }
+    .infos td { vertical-align: top; padding: 4px 0; }
+    .infos .label { color: #777; font-size: 9px; text-transform: uppercase; }
+    table.lignes { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table.lignes th { background: #1c3d5a; color: #fff; padding: 6px 8px; text-align: left; font-size: 10px; }
+    table.lignes td { padding: 6px 8px; border-bottom: 1px solid #ddd; }
+    .totals { width: 260px; margin-left: auto; margin-top: 16px; }
+    .totals td { padding: 4px 8px; }
+    .totals .final { font-weight: bold; font-size: 13px; border-top: 2px solid #1c3d5a; }
+    .footer { margin-top: 40px; font-size: 9px; color: #888; }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>Elo-Group &mdash; Gestion de Stock (BTP)</h1>
+        <div class="num">Facture n&deg; {{ facture.numero }}</div>
+    </div>
+
+    <table class="infos">
+        <tr>
+            <td width="50%">
+                <div class="label">Facturé à</div>
+                {{ facture.client.nom }}<br>
+                {{ facture.client.adresse|default:"" }}<br>
+                {{ facture.client.ville|default:"" }}<br>
+                {{ facture.client.telephone|default:"" }}
+            </td>
+            <td width="50%">
+                <div class="label">Date de facture</div>
+                {{ facture.date_facture|date:"d/m/Y" }}<br><br>
+                <div class="label">Échéance</div>
+                {{ facture.date_echeance|date:"d/m/Y"|default:"&mdash;" }}<br><br>
+                {% if facture.chantier %}
+                <div class="label">Chantier</div>
+                {{ facture.chantier.nom }}
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <table class="lignes">
+        <tr>
+            <th>Article</th>
+            <th>Quantité</th>
+            <th>Prix unitaire (FCFA)</th>
+            <th>Montant (FCFA)</th>
+        </tr>
+        {% for l in facture.lignes.all %}
+        <tr>
+            <td>{{ l.article.designation }}</td>
+            <td>{{ l.quantite }}</td>
+            <td>{{ l.prix_unitaire }}</td>
+            <td>{{ l.montant }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <table class="totals">
+        <tr><td>Total HT</td><td>{{ facture.montant_ht }} FCFA</td></tr>
+        <tr><td>TVA ({{ facture.taux_tva }}%)</td><td>{{ facture.montant_tva }} FCFA</td></tr>
+        <tr class="final"><td>Total TTC</td><td>{{ facture.montant_ttc }} FCFA</td></tr>
+    </table>
+
+    <div class="footer">
+        Elo-Group &mdash; Document généré automatiquement par le logiciel de gestion de stock.
+    </div>
+</body>
+</html>

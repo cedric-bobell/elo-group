@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Pilotage des stocks - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Pilotage des stocks</h1><div class="subtitle">Quantités et niveaux par article et par dépôt</div></div>
+    <a href="{% url 'depots-liste' %}" class="btn-secondary"><i class='bx bxs-store'></i> Gérer les dépôts</a>
+</div>
+<div class="card">
+    <form method="get" class="filters-bar">
+        <input type="text" name="q" placeholder="Rechercher un article" value="{{ q }}">
+        <select name="depot">
+            <option value="">Tous les dépôts</option>
+            {% for d in depots %}
+            <option value="{{ d.id }}" {% if depot_id == d.id|stringformat:"s" %}selected{% endif %}>{{ d.nom }}</option>
+            {% endfor %}
+        </select>
+        <select name="niveau">
+            <option value="">Tous niveaux</option>
+            <option value="critique" {% if niveau == "critique" %}selected{% endif %}>Critique</option>
+            <option value="faible" {% if niveau == "faible" %}selected{% endif %}>Faible</option>
+            <option value="normal" {% if niveau == "normal" %}selected{% endif %}>Normal</option>
+            <option value="surstock" {% if niveau == "surstock" %}selected{% endif %}>Surstock</option>
+        </select>
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+
+    {% if stocks %}
+    <table>
+        <tr><th>Article</th><th>Dépôt</th><th>Quantité</th><th>Seuil min</th><th>Seuil max</th><th>Niveau</th><th>Dernière MAJ</th></tr>
+        {% for s in stocks %}
+        <tr>
+            <td><a class="row-link" href="{% url 'articles-detail' s.article.pk %}">{{ s.article.designation }}</a></td>
+            <td>{{ s.depot.nom }}</td>
+            <td>{{ s.quantite }} {{ s.article.get_unite_mesure_display }}</td>
+            <td>{{ s.article.seuil_min }}</td>
+            <td>{{ s.article.seuil_max|default:"&mdash;" }}</td>
+            <td><span class="badge badge-{{ s.niveau }}">{{ s.niveau }}</span></td>
+            <td>{{ s.date_maj|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if is_paginated %}
+    <div class="form-actions">
+        {% if page_obj.has_previous %}<a class="btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">&laquo; Précédent</a>{% endif %}
+        <span class="subtitle" style="align-self:center;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Suivant &raquo;</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-cube'></i> Aucune ligne de stock ne correspond à ces critères.</div>
+    {% endif %}
+</div>
+{% endblock %}

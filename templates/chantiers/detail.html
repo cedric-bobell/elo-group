@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ chantier.nom }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ chantier.nom }}</h1>
+        <div class="subtitle">{{ chantier.code }} &middot; {{ chantier.client.nom|default:"Client non renseigné" }}</div>
+    </div>
+    <div class="form-actions" style="margin:0;">
+        <a href="{% url 'chantiers-modifier' chantier.pk %}" class="btn-secondary"><i class='bx bx-edit'></i> Modifier</a>
+        <a href="{% url 'chantiers-liste' %}" class="btn-secondary">Retour</a>
+    </div>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="grid-2" style="display:grid; grid-template-columns: 1fr 1.6fr; gap:20px; align-items:start;">
+    <div class="card">
+        <div class="stat-line"><span class="label">Statut</span><span class="value"><span class="badge badge-{% if chantier.statut == 'en_cours' %}normal{% elif chantier.statut == 'suspendu' %}critique{% elif chantier.statut == 'termine' %}surstock{% else %}faible{% endif %}">{{ chantier.get_statut_display }}</span></span></div>
+        <div class="stat-line"><span class="label">Adresse</span><span class="value">{{ chantier.adresse|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Responsable</span><span class="value">{{ chantier.responsable.first_name|default:chantier.responsable.username|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Début</span><span class="value">{{ chantier.date_debut|date:"d/m/Y"|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Fin prévue</span><span class="value">{{ chantier.date_fin_prevue|date:"d/m/Y"|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Fin réelle</span><span class="value">{{ chantier.date_fin_reelle|date:"d/m/Y"|default:"&mdash;" }}</span></div>
+        <div class="stat-line"><span class="label">Budget</span><span class="value">{{ chantier.budget|default:"&mdash;" }} FCFA</span></div>
+        {% if chantier.description %}
+        <p style="font-size:13px; color:var(--text-muted); margin-top:12px;">{{ chantier.description|linebreaks }}</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="card">
+            <h2>Affecter du matériel</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary"><i class='bx bx-plus'></i> Affecter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Matériel affecté</h2>
+            {% if affectations %}
+            <table>
+                <tr><th>Article</th><th>Quantité</th><th>Affecté le</th><th>Retour prévu</th><th>Statut</th></tr>
+                {% for a in affectations %}
+                <tr>
+                    <td>{{ a.article.designation }}</td>
+                    <td>{{ a.quantite }}</td>
+                    <td>{{ a.date_affectation|date:"d/m/Y" }}</td>
+                    <td>{{ a.date_retour_prevue|date:"d/m/Y"|default:"&mdash;" }}</td>
+                    <td><span class="badge badge-{% if a.statut == 'affecte' %}faible{% elif a.statut == 'retourne' %}normal{% else %}critique{% endif %}">{{ a.get_statut_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p class="empty-state">Aucun matériel affecté à ce chantier pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

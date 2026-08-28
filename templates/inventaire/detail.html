@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ inventaire.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Inventaire {{ inventaire.numero }}</h1>
+        <div class="subtitle">Dépôt {{ inventaire.depot.nom }} &middot; {{ inventaire.date_inventaire|date:"d/m/Y" }}</div>
+    </div>
+    <a href="{% url 'inventaire-liste' %}" class="btn-secondary">Retour à la liste</a>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Comptage physique</h2>
+        <span class="badge badge-{% if inventaire.statut == 'valide' %}normal{% elif inventaire.statut == 'termine' %}faible{% else %}surstock{% endif %}">{{ inventaire.get_statut_display }}</span>
+    </div>
+
+    {% if inventaire.statut == "valide" %}
+    <table>
+        <tr><th>Article</th><th>Qté théorique</th><th>Qté physique</th><th>Écart</th></tr>
+        {% for l in inventaire.lignes.all %}
+        <tr>
+            <td>{{ l.article.designation }}</td>
+            <td>{{ l.quantite_theorique }}</td>
+            <td>{{ l.quantite_physique }}</td>
+            <td>{% if l.ecart > 0 %}+{{ l.ecart }}{% else %}{{ l.ecart }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="alert-box alert-success" style="margin-top:14px;">Cet inventaire a été validé : les écarts ont été appliqués au stock.</div>
+
+    {% else %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <table class="formset-table">
+            <tr><th>Article</th><th>Qté théorique</th><th>Qté physique constatée</th></tr>
+            {% for lform in formset %}
+            <tr>
+                {{ lform.id }}
+                <td>{{ lform.instance.article.designation }}</td>
+                <td>{{ lform.instance.quantite_theorique }}</td>
+                <td>{{ lform.quantite_physique }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="form-actions">
+            <button type="submit" name="enregistrer" value="1" class="btn-secondary"><i class='bx bx-save'></i> Enregistrer les quantités</button>
+            <button type="submit" name="valider" value="1" class="btn-primary"><i class='bx bx-check-double'></i> Valider et ajuster le stock</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

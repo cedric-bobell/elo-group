@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dépôts - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Dépôts</h1><div class="subtitle">{{ depots|length }} dépôt(s)</div></div>
+    <a href="{% url 'depots-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau dépôt</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    {% if depots %}
+    <table>
+        <tr><th>Nom</th><th>Adresse</th><th>Responsable</th><th>Statut</th></tr>
+        {% for d in depots %}
+        <tr>
+            <td><strong>{{ d.nom }}</strong></td>
+            <td>{{ d.adresse|default:"&mdash;" }}</td>
+            <td>{{ d.responsable.get_full_name|default:d.responsable.username|default:"&mdash;" }}</td>
+            <td>{% if d.actif %}<span class="badge badge-normal">Actif</span>{% else %}<span class="badge badge-critique">Inactif</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bxs-store'></i> Aucun dépôt créé.</div>
+    {% endif %}
+</div>
+{% endblock %}

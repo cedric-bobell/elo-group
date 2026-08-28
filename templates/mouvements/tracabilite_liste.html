@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Traçabilité - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Traçabilité des mouvements</h1><div class="subtitle">Historique complet des entrées / sorties de stock</div></div>
+</div>
+<div class="card">
+    <form method="get" class="filters-bar">
+        <input type="text" name="q" placeholder="Rechercher un article" value="{{ request.GET.q }}">
+        <select name="type">
+            <option value="">Tous types</option>
+            <option value="entree" {% if request.GET.type == "entree" %}selected{% endif %}>Entrée</option>
+            <option value="sortie" {% if request.GET.type == "sortie" %}selected{% endif %}>Sortie</option>
+        </select>
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+
+    {% if mouvements %}
+    <table>
+        <tr><th>Date</th><th>Type</th><th>Article</th><th>Dépôt</th><th>Quantité</th><th>Avant &rarr; Après</th><th>Réf.</th><th>Chantier</th><th>Utilisateur</th></tr>
+        {% for m in mouvements %}
+        <tr>
+            <td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
+            <td><span class="badge badge-{{ m.type_mouvement }}">{{ m.get_type_mouvement_display }}</span></td>
+            <td>{{ m.article.designation }}</td>
+            <td>{{ m.depot.nom }}</td>
+            <td>{{ m.quantite }}</td>
+            <td>{{ m.quantite_avant }} &rarr; {{ m.quantite_apres }}</td>
+            <td>{{ m.reference_document|default:"&mdash;" }}</td>
+            <td>{{ m.chantier.nom|default:"&mdash;" }}</td>
+            <td>{{ m.utilisateur.first_name|default:m.utilisateur.username|default:"&mdash;" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if is_paginated %}
+    <div class="form-actions">
+        {% if page_obj.has_previous %}<a class="btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">&laquo; Précédent</a>{% endif %}
+        <span class="subtitle" style="align-self:center;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Suivant &raquo;</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-history'></i> Aucun mouvement enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

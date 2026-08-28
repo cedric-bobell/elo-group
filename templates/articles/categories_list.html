@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Catégories - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Catégories de matériels</h1></div>
+    <a href="{% url 'categories-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouvelle catégorie</a>
+</div>
+<div class="card">
+    {% if categories %}
+    <table>
+        <tr><th>Nom</th><th>Description</th><th>Nb articles</th></tr>
+        {% for c in categories %}
+        <tr>
+            <td>{{ c.nom }}</td>
+            <td>{{ c.description|default:"&mdash;" }}</td>
+            <td>{{ c.articles.count }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-category'></i> Aucune catégorie créée.</div>
+    {% endif %}
+</div>
+<a href="{% url 'articles-liste' %}" class="btn-secondary">&larr; Retour aux matériels</a>
+{% endblock %}

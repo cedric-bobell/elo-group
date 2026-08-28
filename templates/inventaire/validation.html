@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inventaire validé - {{ inventaire.numero }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Inventaire validé</h1>
+        <div class="subtitle">{{ inventaire.numero }}</div>
+    </div>
+    <a href="{% url 'inventaire-liste' %}" class="btn-secondary">Retour aux inventaires</a>
+</div>
+
+<div class="alert-box alert-success">Inventaire validé avec succès ✅</div>
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Informations de l'inventaire</h2>
+        <span class="badge badge-normal">Validé</span>
+    </div>
+    <div class="stat-line"><span class="label">Numéro</span><span class="value">{{ inventaire.numero }}</span></div>
+    <div class="stat-line"><span class="label">Date de l'inventaire</span><span class="value">{{ inventaire.date_inventaire|date:"d/m/Y" }}</span></div>
+    <div class="stat-line"><span class="label">Dépôt concerné</span><span class="value">{{ inventaire.depot.nom }}</span></div>
+    <div class="stat-line"><span class="label">Réalisé par</span><span class="value">{{ inventaire.realise_par.get_full_name|default:inventaire.realise_par.username|default:"—" }}</span></div>
+</div>
+
+<div class="card">
+    <h2>Détail des articles</h2>
+    {% if lignes %}
+    <table>
+        <thead>
+            <tr><th>Article</th><th>Quantité théorique</th><th>Quantité physique</th><th>Écart</th></tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+            <tr>
+                <td>{{ ligne.article.designation }}</td>
+                <td>{{ ligne.quantite_theorique }}</td>
+                <td>{{ ligne.quantite_physique }}</td>
+                <td>{% if ligne.ecart > 0 %}+{{ ligne.ecart }}{% else %}{{ ligne.ecart }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">Aucun article n'était associé à cet inventaire.</p>
+    {% endif %}
+</div>
+{% endblock %}

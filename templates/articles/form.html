@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ page_title }}</h1>
+        {% if page_subtitle %}<div class="subtitle">{{ page_subtitle }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert-box alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% if field.name == "categorie" %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="field-with-action">
+                        {{ field }}
+                        <button type="button" class="btn-icon-add" onclick="ouvrirModaleCategorie()" title="Créer une nouvelle catégorie">
+                            <i class='bx bx-plus'></i>
+                        </button>
+                    </div>
+                    {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </p>
+            {% else %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </p>
+            {% endif %}
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class='bx bx-check'></i> Enregistrer</button>
+            <a href="{{ cancel_url }}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<!-- ===== Modale de création rapide de catégorie ===== -->
+<div class="modal-overlay" id="modaleCategorie">
+    <div class="modal-box">
+        <h3>Nouvelle catégorie</h3>
+        <div class="modal-error" id="modaleCategorieErreur"></div>
+        <input type="text" id="modaleCategorieNom" placeholder="Nom de la catégorie" maxlength="150">
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="fermerModaleCategorie()">Annuler</button>
+            <button type="button" class="btn-primary btn-sm" onclick="creerCategorie()">Créer</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function ouvrirModaleCategorie() {
+    document.getElementById('modaleCategorie').classList.add('open');
+    document.getElementById('modaleCategorieErreur').style.display = 'none';
+    document.getElementById('modaleCategorieNom').value = '';
+    document.getElementById('modaleCategorieNom').focus();
+}
+
+function fermerModaleCategorie() {
+    document.getElementById('modaleCategorie').classList.remove('open');
+}
+
+async function creerCategorie() {
+    const nom = document.getElementById('modaleCategorieNom').value.trim();
+    const erreurBox = document.getElementById('modaleCategorieErreur');
+    erreurBox.style.display = 'none';
+
+    if (!nom) {
+        erreurBox.textContent = "Le nom de la catégorie est obligatoire.";
+        erreurBox.style.display = 'block';
+        return;
+    }
+
+    const response = await fetch("{% url 'categories-creer-ajax' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: `nom=${encodeURIComponent(nom)}`,
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        erreurBox.textContent = data.error || "Une erreur est survenue.";
+        erreurBox.style.display = 'block';
+        return;
+    }
+
+    const select = document.getElementById("id_categorie");
+    const option = document.createElement("option");
+    option.value = data.id;
+    option.textContent = data.nom;
+    option.selected = true;
+    select.appendChild(option);
+
+    fermerModaleCategorie();
+}
+
+document.getElementById('modaleCategorieNom').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); creerCategorie(); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Réceptions - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Bons de réception</h1><div class="subtitle">{{ receptions|length }} réception(s)</div></div>
+    <a href="{% url 'receptions-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouveau bon de réception</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    {% if receptions %}
+    <table>
+        <tr><th>Numéro</th><th>Fournisseur</th><th>Dépôt</th><th>Date</th><th>Statut</th></tr>
+        {% for r in receptions %}
+        <tr>
+            <td><a class="row-link" href="{% url 'receptions-detail' r.pk %}"><strong>{{ r.numero }}</strong></a></td>
+            <td>{{ r.fournisseur.nom }}</td>
+            <td>{{ r.depot.nom }}</td>
+            <td>{{ r.date_reception|date:"d/m/Y" }}</td>
+            <td><span class="badge badge-{% if r.statut == 'validee' %}normal{% elif r.statut == 'litige' %}critique{% else %}faible{% endif %}">{{ r.get_statut_display }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bx-import'></i> Aucun bon de réception enregistré.</div>
+    {% endif %}
+</div>
+{% endblock %}

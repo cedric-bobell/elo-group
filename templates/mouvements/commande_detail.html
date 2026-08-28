@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ commande.numero }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Bon de commande {{ commande.numero }}</h1>
+        <div class="subtitle">{{ commande.fournisseur.nom }} &middot; {{ commande.date_commande|date:"d/m/Y" }}</div>
+    </div>
+    <a href="{% url 'commandes-liste' %}" class="btn-secondary">Retour à la liste</a>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card">
+    <div class="card-header-row">
+        <h2>Lignes de commande</h2>
+        <span class="badge badge-{% if commande.statut == 'recu' %}normal{% elif commande.statut == 'annule' %}critique{% else %}faible{% endif %}">{{ commande.get_statut_display }}</span>
+    </div>
+    <table>
+        <tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr>
+        {% for l in commande.lignes.all %}
+        <tr>
+            <td>{{ l.article.designation }}</td>
+            <td>{{ l.quantite }}</td>
+            <td>{{ l.prix_unitaire }} FCFA</td>
+            <td>{{ l.quantite|floatformat:2 }} &times; {{ l.prix_unitaire }} = {{ l.quantite|floatformat:2 }} FCFA</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="totals-row">
+        <span class="t-label">Total HT</span>
+        <span class="t-value">{{ commande.total_ht }} FCFA</span>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Changer le statut</h2>
+    <form method="post" class="form-actions" style="margin:0; flex-wrap: wrap;">
+        {% csrf_token %}
+        <button type="submit" name="changer_statut" value="envoye" class="btn-secondary btn-sm">Marquer envoyé</button>
+        <button type="submit" name="changer_statut" value="confirme" class="btn-secondary btn-sm">Marquer confirmé</button>
+        <button type="submit" name="changer_statut" value="recu" class="btn-primary btn-sm">Marquer reçu</button>
+        <button type="submit" name="changer_statut" value="annule" class="btn-danger btn-sm">Annuler la commande</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Étape suivante</h2>
+    <p style="font-size:13.5px; color:var(--text-muted);">
+        Une fois la marchandise arrivée, créez un <strong>bon de réception</strong> lié à cette commande :
+        il mettra automatiquement à jour le stock une fois validé.
+    </p>
+    <a href="{% url 'receptions-creer' %}" class="btn-primary"><i class='bx bx-import'></i> Créer un bon de réception</a>
+</div>
+{% endblock %}

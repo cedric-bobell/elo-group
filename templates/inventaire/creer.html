@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nouvel inventaire - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Démarrer un inventaire</h1><div class="subtitle">Le stock théorique actuel du dépôt sera repris automatiquement</div></div>
+</div>
+<div class="card" style="max-width: 480px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class='bx bx-play'></i> Démarrer l'inventaire</button>
+            <a href="{% url 'inventaire-liste' %}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

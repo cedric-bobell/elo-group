@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Facturation - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Facturation</h1><div class="subtitle">{{ factures|length }} facture(s)</div></div>
+    <a href="{% url 'facturation-creer' %}" class="btn-primary"><i class='bx bx-plus'></i> Nouvelle facture</a>
+</div>
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <form method="get" class="filters-bar">
+        <select name="statut">
+            <option value="">Tous statuts</option>
+            <option value="brouillon" {% if request.GET.statut == "brouillon" %}selected{% endif %}>Brouillon</option>
+            <option value="envoyee" {% if request.GET.statut == "envoyee" %}selected{% endif %}>Envoyée</option>
+            <option value="payee" {% if request.GET.statut == "payee" %}selected{% endif %}>Payée</option>
+            <option value="en_retard" {% if request.GET.statut == "en_retard" %}selected{% endif %}>En retard</option>
+            <option value="annulee" {% if request.GET.statut == "annulee" %}selected{% endif %}>Annulée</option>
+        </select>
+        <button type="submit" class="btn-secondary btn-sm">Filtrer</button>
+    </form>
+    {% if factures %}
+    <table>
+        <tr><th>Numéro</th><th>Client</th><th>Chantier</th><th>Date</th><th>Total TTC</th><th>Statut</th><th></th></tr>
+        {% for f in factures %}
+        <tr>
+            <td><a class="row-link" href="{% url 'facturation-detail' f.pk %}"><strong>{{ f.numero }}</strong></a></td>
+            <td>{{ f.client.nom }}</td>
+            <td>{{ f.chantier.nom|default:"&mdash;" }}</td>
+            <td>{{ f.date_facture|date:"d/m/Y" }}</td>
+            <td>{{ f.montant_ttc }} FCFA</td>
+            <td><span class="badge badge-{% if f.statut == 'payee' %}normal{% elif f.statut == 'en_retard' or f.statut == 'annulee' %}critique{% else %}faible{% endif %}">{{ f.get_statut_display }}</span></td>
+            <td><a href="{% url 'facturation-pdf' f.pk %}" class="btn-secondary btn-sm"><i class='bx bxs-file-pdf'></i> PDF</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state-block"><i class='bx bxs-file-pdf'></i> Aucune facture enregistrée.</div>
+    {% endif %}
+</div>
+{% endblock %}

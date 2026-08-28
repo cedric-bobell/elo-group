@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Supprimer {{ article.designation }} - Elo-Group{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Supprimer cet article ?</h1></div>
+</div>
+
+{% if messages %}{% for message in messages %}<div class="alert-box alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<div class="card" style="max-width: 560px;">
+    <p style="font-size:14px; margin-bottom:6px;">
+        Vous êtes sur le point de supprimer :
+    </p>
+    <p style="font-size:16px; font-weight:700; color:var(--text); margin-bottom:16px;">
+        {{ article.reference }} &mdash; {{ article.designation }}
+    </p>
+    <div class="alert-box alert-info">
+        Si cet article a déjà des mouvements de stock, commandes, factures, inventaires ou affectations
+        chantier associés, la suppression sera refusée pour préserver l'historique.
+        Dans ce cas, préférez le <strong>désactiver</strong> : il disparaîtra du catalogue actif
+        sans effacer les données liées.
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn-danger"><i class='bx bx-trash'></i> Supprimer définitivement</button>
+            <button type="submit" name="desactiver" value="1" class="btn-secondary"><i class='bx bx-hide'></i> Désactiver seulement</button>
+            <a href="{% url 'articles-detail' article.pk %}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
