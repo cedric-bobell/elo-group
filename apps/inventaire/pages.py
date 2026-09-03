@@ -65,7 +65,7 @@ def inventaire_detail(request, pk):
             inventaire.statut = "termine"
             inventaire.save()
             messages.success(request, "Quantités physiques enregistrées.")
-            return redirect("inventaire-detail", pk=inventaire.pk)
+            return redirect("inventaire_detail", pk=inventaire.pk)
     else:
         formset = LigneInventaireFormSet(queryset=qs)
 

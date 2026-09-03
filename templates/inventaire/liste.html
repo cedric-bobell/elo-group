@@ -12,7 +12,7 @@
         <tr><th>Numéro</th><th>Dépôt</th><th>Date</th><th>Réalisé par</th><th>Statut</th></tr>
         {% for inv in inventaires %}
         <tr>
-            <td><a class="row-link" href="{% url 'inventaire-detail' inv.pk %}"><strong>{{ inv.numero }}</strong></a></td>
+            <td><a class="row-link" href="{% url 'inventaire_detail' inv.pk %}"><strong>{{ inv.numero }}</strong></a></td>
             <td>{{ inv.depot.nom }}</td>
             <td>{{ inv.date_inventaire|date:"d/m/Y" }}</td>
             <td>{{ inv.realise_par.first_name|default:inv.realise_par.username|default:"&mdash;" }}</td>
